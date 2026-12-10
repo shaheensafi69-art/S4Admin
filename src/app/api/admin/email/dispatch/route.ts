@@ -26,12 +26,38 @@ export async function POST(request: Request) {
     }
 
     const settings = await getStoreSettings();
-    const storefrontUrl = process.env.NEXT_PUBLIC_STOREFRONT_URL || "http://localhost:3000";
+    const tpl = settings.emailTemplate;
+    const storefrontUrl = process.env.NEXT_PUBLIC_STOREFRONT_URL || "https://glorious-lightpink-gaur-13.hostingersite.com";
     const trackingPortalUrl = `${storefrontUrl}/track?consignment=${encodeURIComponent(trackingNumber)}`;
 
     const effectiveCourier = courier || settings.shipping.defaultCourier || "Royal Mail Tracked 24";
+    const effectiveCustomerName = customerName || "Valued Client";
 
-    const emailSubject = `Your S4 HEL London Atelier Order Has Been Dispatched • Consignment #${trackingNumber}`;
+    // Dynamic tag replacement function
+    const replaceTags = (text: string) => {
+      if (!text) return "";
+      return text
+        .replace(/\{customer_name\}/gi, effectiveCustomerName)
+        .replace(/\{order_id\}/gi, `#${orderId.slice(0, 8)}`)
+        .replace(/\{tracking_number\}/gi, trackingNumber)
+        .replace(/\{courier\}/gi, effectiveCourier)
+        .replace(/\{items\}/gi, itemsDescription || "S4 HEL Eyelash Growth Serum")
+        .replace(/\{delivery_address\}/gi, shippingAddress || "Registered Destination")
+        .replace(/\{tracking_url\}/gi, trackingPortalUrl)
+        .replace(/\{batch_number\}/gi, settings.inventory.batchNumber || "BATCH #04-CH")
+        .replace(/\{concierge_phone\}/gi, tpl.conciergePhone || "+44 7477 218671");
+    };
+
+    const emailSubject = replaceTags(
+      tpl.subject || `Your S4 HEL London Atelier Order Has Been Dispatched • Consignment #${trackingNumber}`
+    );
+
+    const greeting = replaceTags(tpl.greetingTemplate || "Dear {customer_name},");
+    const dynamicBody = customMessage
+      ? customMessage.replace(/\n/g, "<br/>")
+      : replaceTags(tpl.bodyText || "").replace(/\n/g, "<br/>");
+    const signoff = replaceTags(tpl.signoff || "").replace(/\n/g, "<br/>");
+    const footerLegal = (tpl.footerLegal || "").replace(/\n/g, "<br/>");
 
     const htmlBody = `
 <!DOCTYPE html>
@@ -40,35 +66,33 @@ export async function POST(request: Request) {
   <meta charset="utf-8">
   <title>S4 HEL London Atelier - Dispatch Notification</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F8F8FA; margin: 0; padding: 40px 10px; color: #111827; }
-    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); border: 1px solid #E5E7EB; }
-    .header { background: linear-gradient(135deg, #18181B 0%, #27272A 100%); padding: 40px 30px; text-align: center; color: #ffffff; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0B0F19; margin: 0; padding: 40px 10px; color: #111827; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid #E5E7EB; }
+    .header { background: linear-gradient(135deg, #0B0F19 0%, #1A2234 100%); padding: 36px 30px; text-align: center; color: #ffffff; }
     .badge { display: inline-block; padding: 4px 14px; border-radius: 9999px; background: rgba(217, 119, 6, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #FBBF24; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
-    .title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: #ffffff; }
-    .subtitle { font-size: 13px; color: #9CA3AF; margin-top: 6px; letter-spacing: 0.05em; }
+    .title { font-size: 22px; font-weight: 800; letter-spacing: 0.05em; margin: 0; color: #ffffff; }
+    .subtitle { font-size: 12px; color: #9CA3AF; margin-top: 6px; letter-spacing: 0.15em; }
     .content { padding: 36px 30px; }
-    .greeting { font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 16px; }
-    .message { font-size: 14px; line-height: 1.6; color: #4B5563; margin-bottom: 24px; }
+    .greeting { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 16px; }
+    .message { font-size: 14px; line-height: 1.7; color: #374151; margin-bottom: 24px; }
     .card { background: #F9FAFB; border-radius: 14px; border: 1px solid #E5E7EB; padding: 20px; margin-bottom: 24px; }
     .tracking-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 18px; font-weight: 800; color: #D97706; letter-spacing: 0.08em; }
-    .btn { display: inline-block; background: #D97706; color: #ffffff !important; font-weight: 700; font-size: 13px; text-decoration: none; padding: 14px 28px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 10px; }
-    .footer { background: #F3F4F6; padding: 24px 30px; text-align: center; font-size: 11px; color: #6B7280; border-top: 1px solid #E5E7EB; }
+    .btn { display: inline-block; background: #0B0F19; color: #FBBF24 !important; font-weight: 700; font-size: 13px; text-decoration: none; padding: 14px 28px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 10px; border: 1px solid #D97706; }
+    .signoff { font-size: 13px; font-weight: 600; color: #4B5563; line-height: 1.6; margin-top: 24px; padding-top: 16px; border-top: 1px solid #F3F4F6; }
+    .footer { background: #F3F4F6; padding: 24px 30px; text-align: center; font-size: 11px; color: #6B7280; border-top: 1px solid #E5E7EB; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div class="badge">Royal Mail Priority Dispatch</div>
-      <h1 class="title">S4 HEL LONDON ATELIER</h1>
-      <p class="subtitle">MAYFAIR • LONDON • W1K 3QA</p>
+      <div class="badge">${tpl.badgeText || "Priority Atelier Dispatch"}</div>
+      <h1 class="title">${tpl.headline || "S4 HEL LONDON ATELIER"}</h1>
+      <p class="subtitle">${tpl.subtitle || "MAYFAIR • LONDON • W1K 3QA"}</p>
     </div>
     <div class="content">
-      <div class="greeting">Dear ${customerName || "Valued Client"},</div>
+      <div class="greeting">${greeting}</div>
       <p class="message">
-        ${
-          customMessage ||
-          "We are pleased to inform you that your bespoke S4 HEL Eyelash Growth Serum formulation has been meticulously inspected, hand-packed in our luxury obsidian presentation box, and handed over to the courier."
-        }
+        ${dynamicBody}
       </p>
 
       <div class="card">
@@ -80,20 +104,21 @@ export async function POST(request: Request) {
 
         ${itemsDescription ? `<div style="font-size: 12px; color: #4B5563; margin-top: 12px;"><b>Items:</b> ${itemsDescription}</div>` : ""}
         ${shippingAddress ? `<div style="font-size: 12px; color: #4B5563; margin-top: 4px;"><b>Destination:</b> ${shippingAddress}</div>` : ""}
+        <div style="font-size: 12px; color: #4B5563; margin-top: 4px;"><b>Swiss Batch:</b> ${settings.inventory.batchNumber || "BATCH #04-CH"}</div>
         
         <div style="margin-top: 20px; text-align: center;">
-          <a href="${trackingPortalUrl}" class="btn" target="_blank">Track Consignment Live</a>
+          <a href="${trackingPortalUrl}" class="btn" target="_blank">${tpl.trackingButtonText || "Track Consignment Live"}</a>
         </div>
       </div>
 
-      <p class="message" style="font-size: 12px; color: #6B7280;">
-        If you have questions regarding your delivery or application protocol, our Mayfair Concierge Desk is available at 
-        <a href="https://wa.me/447477218671" style="color: #D97706; text-decoration: underline;">+44 7477 218671</a>.
+      <div class="signoff">${signoff}</div>
+
+      <p style="font-size: 11px; color: #9CA3AF; margin-top: 20px;">
+        Mayfair Concierge Advisory: <a href="https://wa.me/447477218671" style="color: #D97706; text-decoration: underline;">${tpl.conciergePhone || "+44 7477 218671"}</a>
       </p>
     </div>
     <div class="footer">
-      © ${new Date().getFullYear()} S4 HEL London Atelier Ltd. 24 Old Bond Street, Mayfair, London W1S 4PB.<br/>
-      All rights reserved. Regulated UK Cosmetics Safety Dossier #UK-CPNP-948210.
+      ${footerLegal}
     </div>
   </div>
 </body>
@@ -112,8 +137,8 @@ export async function POST(request: Request) {
       try {
         const transporter = nodemailer.createTransport({
           host: settings.smtp.host,
-          port: settings.smtp.port,
-          secure: settings.smtp.secure,
+          port: Number(settings.smtp.port) || 465,
+          secure: Boolean(settings.smtp.secure),
           auth: {
             user: settings.smtp.user,
             pass: settings.smtp.pass,
@@ -121,9 +146,9 @@ export async function POST(request: Request) {
         });
 
         await transporter.sendMail({
-          from: `"${settings.smtp.fromName}" <${settings.smtp.fromEmail}>`,
+          from: `"${settings.smtp.fromName || "S4 HEL London Atelier"}" <${settings.smtp.fromEmail || settings.smtp.user}>`,
           to: customerEmail,
-          replyTo: settings.smtp.replyTo,
+          replyTo: settings.smtp.replyTo || settings.smtp.fromEmail,
           subject: emailSubject,
           html: htmlBody,
         });
@@ -159,7 +184,7 @@ export async function POST(request: Request) {
     const telegramText = `
 🚀 <b>ORDER DISPATCH CONFIRMED & NOTIFIED</b>
 ━━━━━━━━━━━━━━━━━━━━
-👤 <b>Customer:</b> ${customerName || "VIP Client"}
+👤 <b>Customer:</b> ${effectiveCustomerName}
 ✉️ <b>Email:</b> ${customerEmail}
 📦 <b>Tracking ID:</b> <code>${trackingNumber}</code>
 🚚 <b>Courier:</b> ${effectiveCourier}
