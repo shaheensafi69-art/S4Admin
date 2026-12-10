@@ -1,0 +1,102 @@
+{
+  "store": {
+    "name": "S4 HEL London Atelier",
+    "country": "United Kingdom",
+    "currency": "GBP",
+    "contactEmail": "concierge@s4beauty.co.uk",
+    "contactPhone": "+44 7477 218671",
+    "supportHours": "Mon-Sat: 09:00 - 19:00 GMT"
+  },
+  "pricing": {
+    "single": {
+      "quantity": 1,
+      "name": "Single Reserve (3ml)",
+      "priceGBP": 39.0,
+      "priceUSD": 48.0,
+      "priceEUR": 45.0,
+      "originalPriceGBP": 39.0,
+      "savingsGBP": 0.0,
+      "description": "Complete 60–75 day introductory eyelash transformation."
+    },
+    "duo": {
+      "quantity": 2,
+      "name": "Duo Radiance Ritual (2x 3ml)",
+      "badge": "Save 10%",
+      "priceGBP": 70.0,
+      "priceUSD": 88.0,
+      "priceEUR": 82.0,
+      "originalPriceGBP": 78.0,
+      "savingsGBP": 8.0,
+      "description": "Extended 5-month dual regimen or share with a partner."
+    },
+    "trio": {
+      "quantity": 3,
+      "name": "Master Atelier Trio (3x 3ml)",
+      "badge": "Best Value • Save 20%",
+      "priceGBP": 94.0,
+      "priceUSD": 120.0,
+      "priceEUR": 112.0,
+      "originalPriceGBP": 117.0,
+      "savingsGBP": 23.0,
+      "description": "Full 9-month regenerative cycle with priority UK courier dispatch."
+    }
+  },
+  "shipping": {
+    "freeShippingThreshold": 35.0,
+    "royalMailPrice": 3.99,
+    "dpdPrice": 7.5,
+    "dhlPrice": 14.0,
+    "defaultCourier": "Royal Mail Tracked 24",
+    "estimatedDaysUK": "1-2 Business Days",
+    "estimatedDaysIntl": "3-5 Business Days"
+  },
+  "inventory": {
+    "batchNumber": "BATCH #04-CH (UK Dispatch)",
+    "initialStock": 120,
+    "lowStockThreshold": 15,
+    "inStock": true,
+    "nextBatchRelease": "January 2027"
+  },
+  "vouchers": [
+    {
+      "code": "VIP10",
+      "discountPercent": 10,
+      "description": "Exclusive salon privilege voucher",
+      "active": true
+    },
+    {
+      "code": "SAFI20",
+      "discountPercent": 20,
+      "description": "Founder's VIP 20% privilege code",
+      "active": true
+    },
+    {
+      "code": "ROYAL20",
+      "discountPercent": 20,
+      "description": "Royal Mail 24 celebration discount",
+      "active": true
+    },
+    {
+      "code": "LONDON15",
+      "discountPercent": 15,
+      "description": "Mayfair & Knightsbridge client perk",
+      "active": true
+    },
+    {
+      "code": "HARRODS",
+      "discountPercent": 15,
+      "description": "Knightsbridge beauty lounge promotion",
+      "active": true
+    }
+  ],
+  "smtp": {
+    "host": "",
+    "port": 465,
+    "secure": true,
+    "user": "",
+    "pass": "",
+    "fromName": "S4 HEL London Atelier",
+    "fromEmail": "concierge@s4beauty.co.uk",
+    "replyTo": "concierge@s4beauty.co.uk"
+  }
+}
