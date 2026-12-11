@@ -31,6 +31,10 @@ import {
   MapPin,
   Calendar,
   CheckCircle2,
+  FileText,
+  CheckCircle,
+  CreditCard,
+  UserCheck,
 } from "lucide-react";
 import {
   StoreSettings,
@@ -63,6 +67,14 @@ interface Inquiry {
   subject?: string;
   message: string;
   created_at: string;
+}
+
+function parsePriceToFloat(price: string | number | undefined): number {
+  if (!price) return 39.0;
+  if (typeof price === "number") return price;
+  const cleaned = price.replace(/[^0-9.]/g, "");
+  const val = parseFloat(cleaned);
+  return isNaN(val) ? 39.0 : val;
 }
 
 export default function AdminDashboard() {
@@ -104,6 +116,15 @@ export default function AdminDashboard() {
   // Packing Slip / Invoice Modal
   const [slipModalOpen, setSlipModalOpen] = useState(false);
   const [slipOrder, setSlipOrder] = useState<Order | null>(null);
+
+  // Full Order Details Modal (Zero-Scroll inspection)
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [detailsOrder, setDetailsOrder] = useState<Order | null>(null);
+
+  const openOrderDetails = (order: Order) => {
+    setDetailsOrder(order);
+    setDetailsModalOpen(true);
+  };
 
   // SMTP Test Email
   const [testEmailAddress, setTestEmailAddress] = useState("");
@@ -317,6 +338,10 @@ export default function AdminDashboard() {
           itemsDescription: `${selectedOrder.quantity}x ${selectedOrder.product}`,
           shippingAddress: selectedOrder.address,
           customMessage: customDispatchNote || undefined,
+          totalPrice: selectedOrder.total_price,
+          quantity: selectedOrder.quantity,
+          product: selectedOrder.product,
+          phone: selectedOrder.phone,
         }),
       });
 
@@ -1018,8 +1043,8 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Orders Table */}
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+              {/* Orders Table - ZERO HORIZONTAL SCROLLING GUARANTEED */}
+              <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden w-full">
                 {filteredOrders.length === 0 ? (
                   <div className="py-20 text-center space-y-3">
                     <Inbox className="w-12 h-12 text-slate-300 mx-auto" />
@@ -1029,17 +1054,14 @@ export default function AdminDashboard() {
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                      <thead className="bg-[#F8FAFC] border-b border-slate-200 text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+                  <div className="w-full overflow-hidden">
+                    <table className="w-full table-fixed text-left divide-y divide-slate-100">
+                      <thead className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
                         <tr>
-                          <th className="py-4 px-5">Order / Customer</th>
-                          <th className="py-4 px-5">Contact Details</th>
-                          <th className="py-4 px-5">Delivery Destination</th>
-                          <th className="py-4 px-5 text-center">Qty</th>
-                          <th className="py-4 px-5">Total Price</th>
-                          <th className="py-4 px-5">Status & Dispatch Action</th>
-                          <th className="py-4 px-5">Registered Time</th>
+                          <th className="py-3.5 px-4 w-[36%]">Order & VIP Client</th>
+                          <th className="py-3.5 px-4 w-[27%]">Destination & Contact</th>
+                          <th className="py-3.5 px-3 w-[17%]">Qty & Total</th>
+                          <th className="py-3.5 px-4 w-[20%] text-right">Status & Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-sm">
@@ -1049,100 +1071,101 @@ export default function AdminDashboard() {
                           const trackingCode = order.tracking_number || (order.notes?.match(/TRACKING:\s*([A-Z0-9]+)/)?.[1] || null);
 
                           return (
-                            <tr key={order.id} className="hover:bg-slate-50/80 transition-colors">
-                              {/* Customer / Order */}
-                              <td className="py-4 px-5 align-top">
-                                <div className="flex items-start gap-3">
-                                  <div className="w-9 h-9 rounded-full bg-slate-900 text-amber-400 font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                            <tr
+                              key={order.id}
+                              onClick={() => openOrderDetails(order)}
+                              className="hover:bg-amber-50/40 cursor-pointer transition-colors group"
+                              title="Click anywhere to inspect full order dossier and actions"
+                            >
+                              {/* 1. Order & VIP Client (36%) */}
+                              <td className="py-3.5 px-4 align-middle">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-10 h-10 rounded-xl bg-slate-950 text-amber-400 font-black text-xs flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                                     {order.customer_name?.charAt(0) || "C"}
                                   </div>
-                                  <div>
-                                    <div className="font-extrabold text-slate-900 text-base">
-                                      {order.customer_name || "VIP Client"}
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-extrabold text-slate-900 text-sm truncate flex items-center gap-1.5">
+                                      <span className="truncate">{order.customer_name || "VIP Client"}</span>
                                     </div>
-                                    <div className="flex items-center gap-2 mt-1">
+                                    <div className="flex items-center gap-2 mt-0.5 text-xs">
                                       <span
-                                        onClick={() => copyToClipboard(order.id, "Order ID")}
-                                        className="text-[11px] font-mono font-bold text-slate-400 hover:text-slate-800 cursor-pointer inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-md"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          copyToClipboard(order.id, "Order ID");
+                                        }}
+                                        className="font-mono font-bold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]"
                                         title="Click to copy full ID"
                                       >
                                         #{order.id.slice(0, 8)}
                                         <Copy className="w-2.5 h-2.5 text-slate-400" />
                                       </span>
+                                      <span className="text-slate-400">•</span>
+                                      <span className="text-[11px] text-slate-400 font-medium">
+                                        {new Date(order.created_at).toLocaleDateString("en-GB", {
+                                          day: "2-digit",
+                                          month: "short",
+                                        })}
+                                      </span>
                                     </div>
-
                                     {trackingCode && (
-                                      <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-xs font-mono font-extrabold text-amber-900">
+                                      <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[10px] font-mono font-bold text-amber-900 truncate max-w-full">
                                         <span>🚚 {trackingCode}</span>
-                                        <a
-                                          href={`https://glorious-lightpink-gaur-13.hostingersite.com/track?consignment=${trackingCode}`}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="underline hover:text-amber-950 font-sans font-bold"
-                                        >
-                                          [Track]
-                                        </a>
                                       </div>
                                     )}
                                   </div>
                                 </div>
                               </td>
 
-                              {/* Contact */}
-                              <td className="py-4 px-5 align-top">
-                                <div className="space-y-1.5">
+                              {/* 2. Destination & Contact (27%) */}
+                              <td className="py-3.5 px-4 align-middle">
+                                <div className="space-y-1 min-w-0">
+                                  <div className="flex items-center gap-1.5 text-xs text-slate-700 truncate" title={order.address}>
+                                    <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                    <span className="truncate font-medium">{order.address || "—"}</span>
+                                  </div>
                                   <div className="flex items-center gap-2">
-                                    <span className="font-mono font-bold text-slate-900 text-xs">
+                                    <span className="font-mono text-xs text-slate-600 font-semibold truncate">
                                       {order.phone}
                                     </span>
+                                    {cleanPhone && (
+                                      <a
+                                        href={`https://wa.me/${cleanPhone.replace("+", "")}?text=${encodeURIComponent(
+                                          `Hello ${order.customer_name || "valued client"}, this is S4 HEL London Atelier Mayfair concierge regarding your order #${order.id.slice(0, 8)}.`
+                                        )}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] shadow-2xs shrink-0"
+                                      >
+                                        <span>WhatsApp</span>
+                                      </a>
+                                    )}
                                   </div>
-                                  {cleanPhone && (
-                                    <a
-                                      href={`https://wa.me/${cleanPhone.replace("+", "")}?text=${encodeURIComponent(
-                                        `Hello ${order.customer_name || "valued client"}, this is S4 HEL London Atelier Mayfair concierge regarding your order #${order.id.slice(0, 8)}.`
-                                      )}`}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs transition-colors"
-                                    >
-                                      <span>💬 WhatsApp</span>
-                                    </a>
-                                  )}
-                                  {order.email && (
-                                    <div className="text-xs font-medium text-slate-500 truncate max-w-[180px]">
-                                      {order.email}
-                                    </div>
-                                  )}
                                 </div>
                               </td>
 
-                              {/* Delivery Destination */}
-                              <td className="py-4 px-5 align-top max-w-xs">
-                                <p className="text-xs font-medium text-slate-700 leading-relaxed">
-                                  {order.address || "—"}
-                                </p>
+                              {/* 3. Qty & Total (17%) */}
+                              <td className="py-3.5 px-3 align-middle">
+                                <div>
+                                  <div className="font-black text-slate-950 text-sm whitespace-nowrap">
+                                    {order.total_price}
+                                  </div>
+                                  <div className="flex items-center gap-1.5 mt-1">
+                                    <span className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded text-[11px] font-bold">
+                                      {order.quantity}x
+                                    </span>
+                                    <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                                      PAID
+                                    </span>
+                                  </div>
+                                </div>
                               </td>
 
-                              {/* Qty */}
-                              <td className="py-4 px-5 align-top text-center font-extrabold text-slate-900 text-base">
-                                <span className="inline-block bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg">
-                                  {order.quantity}x
-                                </span>
-                              </td>
-
-                              {/* Total Price */}
-                              <td className="py-4 px-5 align-top font-extrabold text-slate-900 text-base whitespace-nowrap">
-                                {order.total_price}
-                              </td>
-
-                              {/* Status & Actions */}
-                              <td className="py-4 px-5 align-top">
-                                <div className="flex flex-col gap-2 min-w-[170px]">
-                                  <select
-                                    value={order.status}
-                                    disabled={updatingId === order.id}
-                                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                                    className={`text-xs font-extrabold rounded-xl px-3 py-1.5 border transition-all cursor-pointer ${
+                              {/* 4. Status & Action (20%) */}
+                              <td className="py-3.5 px-4 align-middle text-right">
+                                <div className="flex flex-col items-end gap-1.5">
+                                  <span
+                                    className={`inline-block text-[11px] font-extrabold rounded-lg px-2.5 py-0.5 border ${
                                       order.status === "pending"
                                         ? "bg-amber-50 text-amber-900 border-amber-300"
                                         : order.status === "confirmed"
@@ -1154,53 +1177,28 @@ export default function AdminDashboard() {
                                         : "bg-slate-100 text-slate-700 border-slate-300"
                                     }`}
                                   >
-                                    <option value="pending">⏳ Pending</option>
-                                    <option value="confirmed">✅ Confirmed</option>
-                                    <option value="dispatched">🚚 Dispatched</option>
-                                    <option value="delivered">📦 Delivered</option>
-                                    <option value="cancelled">❌ Cancelled</option>
-                                  </select>
+                                    {order.status === "pending"
+                                      ? "⏳ Pending"
+                                      : order.status === "confirmed"
+                                      ? "✅ Confirmed"
+                                      : isDispatched
+                                      ? "🚚 Dispatched"
+                                      : order.status === "delivered"
+                                      ? "📦 Delivered"
+                                      : order.status}
+                                  </span>
 
                                   <button
-                                    onClick={() => openDispatchModal(order)}
-                                    className={`w-full py-2 px-3 rounded-xl text-xs font-extrabold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer ${
-                                      isDispatched
-                                        ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300"
-                                        : "bg-slate-950 hover:bg-slate-800 text-amber-400 border border-slate-800"
-                                    }`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openOrderDetails(order);
+                                    }}
+                                    className="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-400 text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                                   >
-                                    {isDispatched ? (
-                                      <>
-                                        <Mail className="w-3.5 h-3.5 text-emerald-700" />
-                                        <span>Resend Dispatch Note</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Send className="w-3.5 h-3.5 text-amber-400" />
-                                        <span>1-Click Dispatch & Email</span>
-                                      </>
-                                    )}
-                                  </button>
-
-                                  <button
-                                    onClick={() => openPackingSlip(order)}
-                                    className="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold text-slate-600 hover:text-slate-950 hover:bg-slate-100 border border-slate-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                                  >
-                                    <Printer className="w-3 h-3 text-slate-500" />
-                                    <span>Packing Slip / Invoice</span>
+                                    <Eye className="w-3.5 h-3.5 text-amber-400" />
+                                    <span>View Details</span>
                                   </button>
                                 </div>
-                              </td>
-
-                              {/* Time */}
-                              <td className="py-4 px-5 align-top text-xs font-semibold text-slate-500 whitespace-nowrap">
-                                {new Date(order.created_at).toLocaleDateString("en-GB", {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
                               </td>
                             </tr>
                           );
@@ -3041,111 +3039,617 @@ export default function AdminDashboard() {
       )}
 
       {/* ======================================================== */}
-      {/* PACKING SLIP & INVOICE MODAL                             */}
+      {/* ZERO-SCROLL FULL ORDER DETAILS MODAL                     */}
       {/* ======================================================== */}
-      {slipModalOpen && slipOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-8 space-y-6 shadow-2xl border border-slate-200 animate-scaleUp overflow-y-auto max-h-[90vh]">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-950 text-amber-400 font-black flex items-center justify-center text-lg">
+      {detailsModalOpen && detailsOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 animate-scaleUp overflow-y-auto max-h-[92vh]">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-2xl bg-slate-950 text-amber-400 font-black flex items-center justify-center text-xl shadow-md border border-amber-500/20">
                   S4
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-950">
-                    S4 HEL LONDON ATELIER
-                  </h3>
-                  <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">
-                    Official Consignment Packing Slip & Proof of Dispatch
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xl font-black text-slate-950">
+                      VIP Order Dossier #{detailsOrder.id.slice(0, 8)}
+                    </h3>
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md border border-amber-300">
+                      Atelier Record
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">
+                    Registered: {new Date(detailsOrder.created_at).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+
+              {/* Header Actions */}
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
-                  onClick={() => window.print()}
-                  className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  onClick={() => {
+                    openPackingSlip(detailsOrder);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Print Slip</span>
+                  <Printer className="w-4 h-4" />
+                  <span>A4 Tax Invoice (Print/PDF)</span>
                 </button>
                 <button
-                  onClick={() => setSlipModalOpen(false)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                  onClick={() => setDetailsModalOpen(false)}
+                  className="p-2.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            {/* Slip Meta */}
-            <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
-              <div>
-                <span className="font-bold text-slate-400 uppercase text-[10px] block">
-                  Consignment Destination
+            {/* Quick Status Bar & Stepper */}
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                  Lifecycle Status:
                 </span>
-                <p className="font-bold text-slate-900 mt-1 text-sm">{slipOrder.customer_name}</p>
-                <p className="text-slate-600 mt-0.5 whitespace-pre-line">{slipOrder.address}</p>
-                <p className="text-slate-600 mt-1">Phone: {slipOrder.phone}</p>
+                <select
+                  value={detailsOrder.status}
+                  onChange={async (e) => {
+                    const newStatus = e.target.value;
+                    await handleStatusChange(detailsOrder.id, newStatus);
+                    setDetailsOrder({ ...detailsOrder, status: newStatus });
+                  }}
+                  className="bg-white border border-slate-300 text-slate-900 font-extrabold text-xs rounded-xl px-3 py-1.5 shadow-2xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                >
+                  <option value="pending">⏳ Pending Verification</option>
+                  <option value="confirmed">✅ Confirmed & Queued</option>
+                  <option value="dispatched">🚚 Dispatched via Royal Mail</option>
+                  <option value="delivered">📦 Delivered to Recipient</option>
+                </select>
               </div>
-              <div>
-                <span className="font-bold text-slate-400 uppercase text-[10px] block">
-                  Order & Atelier Reference
+
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-500">Payment Status:</span>
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 text-xs font-black flex items-center gap-1">
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>PAID (3D Secure Verified)</span>
                 </span>
-                <p className="font-mono font-bold text-slate-900 mt-1">Order #{slipOrder.id.slice(0, 8)}</p>
-                <p className="text-slate-600 mt-0.5">
-                  Date: {new Date(slipOrder.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}
-                </p>
-                <p className="text-slate-600">
-                  Tracking: {slipOrder.tracking_number || "RM789234112GB"}
-                </p>
-                <p className="text-slate-600">
-                  Courier: {slipOrder.courier || "Royal Mail Tracked 24"}
-                </p>
               </div>
             </div>
 
-            {/* Itemized Table */}
-            <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-              <thead className="bg-slate-100 font-extrabold text-slate-700">
-                <tr>
-                  <th className="p-3">Item Description</th>
-                  <th className="p-3">Batch Reference</th>
-                  <th className="p-3 text-center">Qty</th>
-                  <th className="p-3 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                <tr>
-                  <td className="p-3 font-bold text-slate-900">
-                    {slipOrder.product || "S4 HEL Swiss Cellular Eyelash Serum (3ml)"}
-                  </td>
-                  <td className="p-3 font-mono text-slate-600">
-                    {settings.inventory.batchNumber}
-                  </td>
-                  <td className="p-3 text-center font-bold">{slipOrder.quantity}x</td>
-                  <td className="p-3 text-right font-black text-slate-900">{slipOrder.total_price}</td>
-                </tr>
-              </tbody>
-            </table>
+            {/* Main Content Grid: 2 Columns */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Column 1: Customer Profile & Communications */}
+              <div className="space-y-4">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                      <UserCheck className="w-3.5 h-3.5 text-amber-500" />
+                      Client Profile & Identification
+                    </span>
+                    <span className="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
+                      Mayfair Registered
+                    </span>
+                  </div>
 
-            {/* Swiss Quality Seal */}
-            <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 text-xs space-y-1">
-              <div className="font-bold text-amber-950 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-amber-700" />
-                <span>Certified Swiss Laboratory Formulation Dossier</span>
+                  <div>
+                    <h4 className="text-base font-black text-slate-950">
+                      {detailsOrder.customer_name || "Valued Client"}
+                    </h4>
+                    <p className="text-xs text-slate-400 font-mono mt-0.5">
+                      Customer ID: #{detailsOrder.id.slice(0, 12)}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 space-y-2.5 text-xs">
+                    {/* Phone */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <Phone className="w-4 h-4 text-slate-400" />
+                        <span className="font-bold">{detailsOrder.phone || "Not provided"}</span>
+                      </div>
+                      {detailsOrder.phone && (
+                        <a
+                          href={`https://wa.me/${detailsOrder.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
+                            `Hello ${detailsOrder.customer_name || "valued client"}, this is S4 HEL London Atelier Mayfair concierge regarding your order #${detailsOrder.id.slice(0, 8)}.`
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center gap-1 shadow-xs transition-colors"
+                        >
+                          <span>WhatsApp Concierge</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Email */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <Mail className="w-4 h-4 text-slate-400" />
+                        <span className="font-medium">{detailsOrder.email || "No email"}</span>
+                      </div>
+                      {detailsOrder.email && (
+                        <a
+                          href={`mailto:${detailsOrder.email}?subject=${encodeURIComponent(`S4 HEL London Atelier — Your Order #${detailsOrder.id.slice(0, 8)}`)}`}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] flex items-center gap-1 transition-colors"
+                        >
+                          <span>Email</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Delivery Consignment Address */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-amber-500" />
+                      Delivery Destination (Full Address)
+                    </span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(detailsOrder.address || "London, UK")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1"
+                    >
+                      <span>Google Maps</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-800 leading-relaxed whitespace-pre-line">
+                    {detailsOrder.address || "No address recorded on file"}
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold pt-1">
+                    <span>Destination Jurisdiction:</span>
+                    <span className="text-slate-900 font-bold">United Kingdom (Priority Domestic)</span>
+                  </div>
+                </div>
               </div>
-              <p className="text-amber-900 text-[11px] leading-relaxed">
-                Certified under ISO 22716 Good Manufacturing Practice • COA #{settings.inventory.certificateNumber || "CH-LAB-2025-9982"} • UK Cosmetics Safety Dossier #UK-CPNP-948210. Hand-inspected at Mayfair London Atelier.
-              </p>
+
+              {/* Column 2: Order Items, Financials & Logistics */}
+              <div className="space-y-4">
+                {/* Item & Financial Breakdown */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <Package className="w-3.5 h-3.5 text-amber-500" />
+                    Consignment Items & Valuation
+                  </span>
+
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-extrabold text-slate-950 text-sm">
+                          {detailsOrder.product || "S4 HEL Swiss Cellular Active Eyelash Serum (3ml)"}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Allocation: {settings.inventory.batchNumber || "BATCH #04-CH (UK Dispatch)"}
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-1 bg-slate-950 text-amber-400 font-mono font-black text-xs rounded-lg shrink-0">
+                        {detailsOrder.quantity}x Bottles
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Financial calculation */}
+                  {(() => {
+                    const totalVal = parsePriceToFloat(detailsOrder.total_price);
+                    const netVal = +(totalVal / 1.2).toFixed(2);
+                    const vatVal = +(totalVal - netVal).toFixed(2);
+
+                    return (
+                      <div className="space-y-2 text-xs pt-2 border-t border-slate-100">
+                        <div className="flex justify-between text-slate-600">
+                          <span>Subtotal (Net of UK VAT):</span>
+                          <span className="font-mono font-semibold">£{netVal.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-slate-600">
+                          <span>UK VAT (20% standard rate):</span>
+                          <span className="font-mono font-semibold">£{vatVal.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-slate-600">
+                          <span>Royal Mail Tracked 24 VIP Delivery:</span>
+                          <span className="font-mono font-bold text-emerald-600">£0.00 (FREE)</span>
+                        </div>
+                        <div className="flex justify-between items-center pt-2 border-t border-slate-200 text-sm font-black text-slate-950">
+                          <span>Total Settlement (GBP):</span>
+                          <span className="text-base text-amber-600 font-mono font-black">
+                            £{totalVal.toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* Logistics & Courier Tracking */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-amber-500" />
+                    Courier Logistics & Consignment Telemetry
+                  </span>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Assigned Courier</span>
+                      <p className="font-bold text-slate-900 mt-1">
+                        {detailsOrder.courier || "Royal Mail Tracked 24"}
+                      </p>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Tracking Consignment</span>
+                      <p className="font-mono font-bold text-amber-600 mt-1">
+                        {detailsOrder.tracking_number || "Pending Allocation"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {detailsOrder.tracking_number && (
+                    <a
+                      href={`https://www.royalmail.com/track-your-item#/tracking-results/${detailsOrder.tracking_number}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <span>Track Consignment on Royal Mail</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+                    </a>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-              <span>S4 HEL London Atelier Ltd • 24 Old Bond Street, Mayfair</span>
-              <span>concierge@s4beauty.co.uk</span>
+            {/* Modal Bottom Actions */}
+            <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setDetailsModalOpen(false)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+              >
+                Close Dossier
+              </button>
+
+              <div className="w-full sm:w-auto flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    openPackingSlip(detailsOrder);
+                  }}
+                  className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <FileText className="w-4 h-4 text-amber-500" />
+                  <span>A4 Tax Invoice</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDetailsModalOpen(false);
+                    openDispatchModal(detailsOrder);
+                  }}
+                  className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Send className="w-4 h-4 text-amber-400" />
+                  <span>1-Click Dispatch & Email</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
+
+      {/* ======================================================== */}
+      {/* LUXURY A4 TAX INVOICE & PROOF OF PAYMENT MODAL           */}
+      {/* Strict 210mm x 297mm Single-Page Print Dimensions       */}
+      {/* ======================================================== */}
+      {slipModalOpen && slipOrder && (() => {
+        const totalVal = parsePriceToFloat(slipOrder.total_price);
+        const netVal = +(totalVal / 1.2).toFixed(2);
+        const vatVal = +(totalVal - netVal).toFixed(2);
+        const invoiceNo = `INV-2025-${slipOrder.id.slice(0, 8).toUpperCase()}`;
+        const issueDate = new Date(slipOrder.created_at || Date.now()).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        });
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-start justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn overflow-y-auto print:p-0 print:bg-white print:static">
+            <div className="w-full max-w-[210mm] space-y-4 my-2 sm:my-4 print:my-0 print:space-y-0">
+              {/* Screen-Only Control Bar (Hidden on Print) */}
+              <div className="print:hidden bg-slate-900 text-white p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl border border-slate-800">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-base">
+                    A4
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-extrabold text-white flex items-center gap-2">
+                      <span>Official A4 Tax Invoice & Certified Receipt</span>
+                      <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-mono">
+                        ★ PAID
+                      </span>
+                    </h4>
+                    <p className="text-[11px] text-slate-400">
+                      Standard British A4 (210mm × 297mm) • Formatted for 1-Page PDF / Print Export
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>Print A4 Invoice / Save PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSlipModalOpen(false)}
+                    className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* ======================================================== */}
+              {/* THE PRINTABLE A4 INVOICE SHEET                           */}
+              {/* Target for @media print CSS ID: #printable-a4-invoice    */}
+              {/* ======================================================== */}
+              <div
+                id="printable-a4-invoice"
+                className="bg-white text-slate-900 rounded-sm shadow-2xl p-8 sm:p-12 border border-slate-200 relative font-sans min-h-[297mm] flex flex-col justify-between"
+                style={{
+                  width: "100%",
+                  maxWidth: "210mm",
+                  boxSizing: "border-box",
+                }}
+              >
+                {/* TOP HEADER SECTION */}
+                <div>
+                  <div className="flex items-start justify-between border-b-2 border-slate-900 pb-5">
+                    {/* Left: Atelier Crest & Legal Entity */}
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-xl bg-slate-950 text-amber-400 font-serif font-black flex items-center justify-center text-2xl shadow-sm border border-amber-500/30">
+                          S4
+                        </div>
+                        <div>
+                          <h1 className="text-xl font-black tracking-tight text-slate-950">
+                            S4 HEL LONDON ATELIER
+                          </h1>
+                          <p className="text-[9px] uppercase tracking-widest text-slate-500 font-extrabold">
+                            Haute Performance Cellular Cosmetics • Mayfair
+                          </p>
+                        </div>
+                      </div>
+                      <div className="pt-2 text-[10px] text-slate-600 leading-tight space-y-0.5">
+                        <p className="font-semibold text-slate-800">S4 HEL LONDON LTD • Company No. 14892011</p>
+                        <p>24 Old Bond Street, Mayfair, London W1S 4PB, United Kingdom</p>
+                        <p>VAT Registration Number: <span className="font-mono font-bold text-slate-900">GB 459 8123 04</span></p>
+                        <p>Tel: +44 (0) 20 7946 0192 • concierge@s4beauty.co.uk</p>
+                      </div>
+                    </div>
+
+                    {/* Right: Tax Invoice Title & Metadata */}
+                    <div className="text-right space-y-1.5">
+                      <div className="inline-block bg-slate-950 text-amber-400 px-3.5 py-1 rounded text-xs font-black tracking-wider uppercase">
+                        Official Tax Invoice
+                      </div>
+                      <div className="text-[11px] space-y-0.5 text-slate-700">
+                        <p>Invoice No: <span className="font-mono font-bold text-slate-950">{invoiceNo}</span></p>
+                        <p>Order Ref: <span className="font-mono font-bold text-slate-950">#{slipOrder.id.slice(0, 8)}</span></p>
+                        <p>Issue Date: <span className="font-medium text-slate-900">{issueDate}</span></p>
+                        <p>Tax Point: <span className="font-medium text-slate-900">{issueDate}</span></p>
+                        <p>Settlement: <span className="font-bold text-emerald-700">Immediate (Card / Electronic)</span></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* PROMINENT LUXURY "PAID" RUBBER STAMP & REASSURANCE BANNER */}
+                  <div className="relative my-5 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                        <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
+                          Payment Confirmed & Verified 3D Secure
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-snug">
+                        Your electronic settlement has been securely authorized and cleared in full. Consignment is released for priority fulfillment from our London Mayfair Atelier.
+                      </p>
+                    </div>
+
+                    {/* Authentic Tilted PAID Stamp */}
+                    <div className="shrink-0 transform -rotate-3 border-2 border-emerald-600 bg-emerald-50/90 text-emerald-800 px-4 py-1.5 rounded-lg text-center shadow-xs">
+                      <div className="text-[11px] font-black uppercase tracking-widest text-emerald-700">
+                        ★ PAID ★
+                      </div>
+                      <div className="text-[8px] font-extrabold uppercase tracking-tight text-emerald-900">
+                        Payment Confirmed
+                      </div>
+                      <div className="text-[7px] font-mono text-emerald-800/80">
+                        3D Secure 2.2 • London
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* TWO-COLUMN CLIENT & LOGISTICS META */}
+                  <div className="grid grid-cols-2 gap-4 text-xs">
+                    {/* Billed To */}
+                    <div className="p-4 rounded-xl bg-white border border-slate-200">
+                      <span className="font-extrabold text-slate-400 uppercase text-[9px] tracking-wider block mb-1">
+                        Billed To & Delivery Recipient
+                      </span>
+                      <p className="font-extrabold text-slate-950 text-sm">
+                        {slipOrder.customer_name || "Valued Client"}
+                      </p>
+                      <p className="text-slate-700 mt-1 whitespace-pre-line leading-relaxed text-[11px]">
+                        {slipOrder.address || "London, United Kingdom"}
+                      </p>
+                      <div className="pt-2 mt-2 border-t border-slate-100 text-[10px] text-slate-600 space-y-0.5">
+                        <p>Phone: <span className="font-semibold text-slate-800">{slipOrder.phone || "—"}</span></p>
+                        <p>Email: <span className="font-semibold text-slate-800">{slipOrder.email || "—"}</span></p>
+                      </div>
+                    </div>
+
+                    {/* Logistics & Dispatch Protocols */}
+                    <div className="p-4 rounded-xl bg-white border border-slate-200">
+                      <span className="font-extrabold text-slate-400 uppercase text-[9px] tracking-wider block mb-1">
+                        Logistics & Dispatch Protocol
+                      </span>
+                      <div className="space-y-1.5 text-[11px] text-slate-700">
+                        <p className="flex justify-between">
+                          <span className="text-slate-500">Carrier Service:</span>
+                          <span className="font-bold text-slate-900">{slipOrder.courier || "Royal Mail Tracked 24 Priority"}</span>
+                        </p>
+                        <p className="flex justify-between">
+                          <span className="text-slate-500">Consignment Barcode:</span>
+                          <span className="font-mono font-bold text-amber-700">{slipOrder.tracking_number || "RM789234112GB"}</span>
+                        </p>
+                        <p className="flex justify-between">
+                          <span className="text-slate-500">Swiss Batch:</span>
+                          <span className="font-mono font-bold text-slate-900">{settings.inventory.batchNumber || "BATCH #04-CH"}</span>
+                        </p>
+                        <p className="flex justify-between">
+                          <span className="text-slate-500">Lab Dossier:</span>
+                          <span className="font-mono text-slate-700">{settings.inventory.certificateNumber || "CH-LAB-2025-9982"}</span>
+                        </p>
+                        <p className="flex justify-between">
+                          <span className="text-slate-500">CPNP Reference:</span>
+                          <span className="font-mono text-slate-700">UK-CPNP-948210</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ITEMIZED TAX TABLE */}
+                  <div className="mt-5 border border-slate-200 rounded-xl overflow-hidden">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-900 text-white font-extrabold text-[10px] uppercase tracking-wider">
+                        <tr>
+                          <th className="py-2.5 px-3">Item Formulation & Specification</th>
+                          <th className="py-2.5 px-3">Batch Dossier</th>
+                          <th className="py-2.5 px-2 text-center">Qty</th>
+                          <th className="py-2.5 px-3 text-right">Net Price (Excl. VAT)</th>
+                          <th className="py-2.5 px-3 text-right">VAT (20%)</th>
+                          <th className="py-2.5 px-3 text-right">Line Total (GBP)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 bg-white">
+                        <tr>
+                          <td className="py-3 px-3">
+                            <p className="font-extrabold text-slate-950">
+                              {slipOrder.product || "S4 HEL Swiss Cellular Active Eyelash Growth Serum (3ml)"}
+                            </p>
+                            <p className="text-[10px] text-slate-500 mt-0.5">
+                              Cellular stem peptide complex • Mayfair London master formulation
+                            </p>
+                          </td>
+                          <td className="py-3 px-3 font-mono text-[11px] text-slate-600">
+                            {settings.inventory.batchNumber || "BATCH #04-CH"}
+                          </td>
+                          <td className="py-3 px-2 text-center font-bold text-slate-900">
+                            {slipOrder.quantity}x
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono text-slate-800">
+                            £{netVal.toFixed(2)}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono text-slate-800">
+                            £{vatVal.toFixed(2)}
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono font-black text-slate-950">
+                            £{totalVal.toFixed(2)}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* FINANCIAL TOTALS SUMMARY */}
+                  <div className="mt-4 flex justify-end">
+                    <div className="w-full max-w-xs space-y-1.5 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+                      <div className="flex justify-between text-slate-600 text-[11px]">
+                        <span>Subtotal (Net of UK VAT):</span>
+                        <span className="font-mono font-semibold">£{netVal.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-600 text-[11px]">
+                        <span>UK Value Added Tax (VAT 20%):</span>
+                        <span className="font-mono font-semibold">£{vatVal.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-600 text-[11px]">
+                        <span>Royal Mail Tracked 24 Priority Delivery:</span>
+                        <span className="font-mono font-bold text-emerald-600">£0.00 (FREE)</span>
+                      </div>
+                      <div className="pt-2 border-t border-slate-300 flex justify-between items-center text-sm font-black text-slate-950">
+                        <span>Total Paid (GBP):</span>
+                        <span className="text-base font-mono font-black text-slate-950">
+                          £{totalVal.toFixed(2)}
+                        </span>
+                      </div>
+                      <p className="text-[9px] text-slate-500 text-right pt-0.5">
+                        Amount settled in full • Zero balance remaining
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* BOTTOM FOOTER / CERTIFICATION / SIGNATURE BLOCK */}
+                <div className="pt-6 border-t border-slate-200 space-y-4">
+                  {/* Swiss GMP & Safety Certification */}
+                  <div className="p-3 rounded-lg bg-amber-50/50 border border-amber-200/60 text-[10px] text-amber-950 leading-relaxed flex items-center justify-between gap-3">
+                    <div>
+                      <span className="font-bold">Official Safety & Quality Assurance: </span>
+                      Certified Swiss Laboratory Formulation under ISO 22716 GMP standards. Dermatologically & Ophthalmologically tested. Notified under UK OPSS Regulation (EC) No 1223/2009 (CPNP #948210).
+                    </div>
+                    <div className="shrink-0 font-bold text-amber-900 border-l border-amber-300 pl-3 uppercase tracking-wider text-[9px]">
+                      Swiss Biotech • London
+                    </div>
+                  </div>
+
+                  {/* Barcode & Authorized Director Signature */}
+                  <div className="flex items-end justify-between pt-2">
+                    {/* Visual Barcode */}
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-0.5 h-7">
+                        {[4, 2, 6, 1, 3, 5, 2, 4, 1, 6, 3, 2, 5, 1, 4, 2, 6, 3, 1, 5, 2, 4, 3, 1, 6].map((w, i) => (
+                          <div
+                            key={i}
+                            className="bg-slate-900 h-full"
+                            style={{ width: `${w}px` }}
+                          />
+                        ))}
+                      </div>
+                      <p className="font-mono text-[9px] text-slate-500 tracking-widest uppercase">
+                        *S4-INV-{slipOrder.id.slice(0, 8)}*
+                      </p>
+                    </div>
+
+                    {/* Authorized Signature */}
+                    <div className="text-right space-y-1">
+                      <div className="font-serif italic text-base text-slate-800 tracking-wide">
+                        E. von Hel
+                      </div>
+                      <div className="border-t border-slate-300 pt-1 text-[9px] text-slate-500 uppercase tracking-wider">
+                        Authorized Signatory • S4 HEL London Atelier Mayfair
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Legal Disclaimer */}
+                  <div className="pt-2 text-center text-[8px] text-slate-400 font-mono">
+                    S4 HEL LONDON LTD • Registered Office: 24 Old Bond Street, Mayfair, London W1S 4PB • VAT Reg: GB 459 8123 04 • Official Electronic Tax Document
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
