@@ -92,8 +92,8 @@ export async function POST(request: Request) {
       </p>
     </div>
     <div class="footer">
-      © ${new Date().getFullYear()} S4 HEL London Atelier Ltd. 24 Old Bond Street, Mayfair, London W1S 4PB.<br/>
-      All rights reserved. Regulated UK Cosmetics Safety Dossier #UK-CPNP-948210.
+      © ${new Date().getFullYear()} S4 HEL BEAUTY SERUMS LTD. Company No: 17066118. Registered in England & Wales.<br/>
+      Registered Office: 2nd Floor College House, 17 King Edwards Road, Ruislip, England, HA4 7AE. Director: Sahel Salem.
     </div>
   </div>
 </body>

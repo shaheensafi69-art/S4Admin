@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     const formattedTotal = `£${numericPrice.toFixed(2)}`;
     const netSubtotal = `£${(numericPrice / 1.2).toFixed(2)}`;
     const vatAmount = `£${(numericPrice - numericPrice / 1.2).toFixed(2)}`;
-    const invoiceNumber = `INV-2025-00${orderId.slice(0, 6).toUpperCase()}`;
+    const invoiceNumber = `INV-17066118-${orderId.slice(0, 6).toUpperCase()}`;
     const formattedDate = new Date().toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "long",
@@ -97,15 +97,15 @@ export async function POST(request: Request) {
     .tracking-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 20px; font-weight: 900; color: #D97706; letter-spacing: 0.08em; }
     .btn { display: inline-block; background: #0B0F19; color: #FBBF24 !important; font-weight: 800; font-size: 13px; text-decoration: none; padding: 14px 30px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 14px; border: 1px solid #D97706; }
     
-    /* Luxury Embedded A4-style Tax Invoice Section */
-    .invoice-box { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 18px; padding: 24px; margin-top: 30px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
-    .invoice-header { border-bottom: 2px solid #0B0F19; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
-    .paid-stamp { border: 2.5px dashed #059669; background: #ECFDF5; color: #065F46; padding: 8px 14px; border-radius: 10px; text-align: center; display: inline-block; transform: rotate(-5deg); }
+    /* Luxury Embedded A4-style Tax Invoice Section matching reference */
+    .invoice-box { background: #FFFFFF; border: 2px solid #542D13; border-radius: 18px; padding: 24px; margin-top: 30px; margin-bottom: 24px; box-shadow: 0 8px 25px rgba(84,45,19,0.1); }
+    .invoice-top-card { background: #542D13; border-radius: 16px; padding: 18px 24px; color: #ffffff; margin-bottom: 20px; }
+    .invoice-pill { display: inline-block; background: #0D9488; color: #ffffff; padding: 5px 14px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }
+    .paid-stamp { border: 2.5px dashed #0D9488; background: #F0FDFA; color: #0F766E; padding: 8px 14px; border-radius: 10px; text-align: center; display: inline-block; transform: rotate(-3deg); }
     .invoice-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 12px; }
-    .invoice-table th { background: #F1F5F9; color: #334155; font-weight: 800; text-align: left; padding: 8px 10px; border-bottom: 1px solid #CBD5E1; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; }
-    .invoice-table td { padding: 10px; border-bottom: 1px solid #E2E8F0; color: #1E293B; }
-    .summary-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
-    .summary-table td { padding: 4px 10px; }
+    .invoice-table th { background: #542D13; color: #ffffff; font-weight: 800; text-align: left; padding: 10px 12px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; }
+    .invoice-table td { padding: 12px; border-bottom: 1px solid #E2E8F0; color: #1E293B; }
+    .summary-card { background: #542D13; border-radius: 12px; padding: 12px 20px; color: #ffffff; text-align: right; }
     
     .signoff { font-size: 13px; font-weight: 600; color: #4B5563; line-height: 1.6; margin-top: 24px; padding-top: 18px; border-top: 1px solid #F3F4F6; }
     .footer { background: #0B0F19; padding: 26px 30px; text-align: center; font-size: 11px; color: #9CA3AF; border-top: 1px solid #1E293B; line-height: 1.6; }
@@ -147,103 +147,128 @@ export async function POST(request: Request) {
       <!-- OFFICIAL PAID TAX INVOICE & RECEIPT                      -->
       <!-- ======================================================== -->
       <div class="invoice-box">
+        <!-- Top header row with Brand Logo & Top Card -->
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
           <tr>
-            <td style="vertical-align: top;">
-              <div style="font-size: 10px; font-weight: 800; color: #D97706; text-transform: uppercase; letter-spacing: 0.1em;">Official Tax Invoice & Receipt</div>
-              <div style="font-size: 16px; font-weight: 900; color: #0F172A; margin-top: 2px;">${invoiceNumber}</div>
-              <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
-                Date: <b>${formattedDate}</b> • Ref: <b>#${orderId.slice(0, 8)}</b>
-              </div>
+            <td style="vertical-align: middle; width: 45%;">
+              <img src="${storefrontUrl}/logo.png" alt="S4 HEL Beauty" style="height: 52px; width: auto; object-fit: contain;" />
+              <div style="font-size: 10px; font-weight: 800; color: #542D13; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px;">S4 HEL BEAUTY SERUMS LTD</div>
+              <div style="font-size: 9px; color: #64748B;">Company No: 17066118 • England & Wales</div>
             </td>
-            <td style="vertical-align: top; text-align: right;">
-              <!-- OFFICIAL PAID STAMP -->
-              <div class="paid-stamp">
-                <div style="font-size: 8px; font-weight: 900; color: #047857; letter-spacing: 0.12em;">★ S4 HEL ATELIER SETTLED ★</div>
-                <div style="font-size: 20px; font-weight: 900; color: #065F46; line-height: 1.1; margin: 1px 0;">PAID</div>
-                <div style="font-size: 8px; font-weight: 800; color: #047857;">PAYMENT ACCEPTED • 3D SECURE</div>
+            <td style="vertical-align: top; width: 55%; text-align: right;">
+              <div class="invoice-top-card">
+                <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.15em; color: #67E8F9; text-transform: uppercase;">S4 HEL BEAUTY SERUMS LTD</div>
+                <div style="font-size: 28px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.1; margin: 4px 0;">INVOICE</div>
+                <div class="invoice-pill">${invoiceNumber}</div>
               </div>
             </td>
           </tr>
         </table>
 
-        <!-- Billed to & Dispatch Info -->
-        <table style="width: 100%; border-collapse: collapse; background: #F8FAFC; border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 11px;">
+        <!-- Billed to & Invoice Date -->
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 11px;">
           <tr>
-            <td style="padding: 10px; width: 50%; vertical-align: top; border-right: 1px solid #E2E8F0;">
-              <span style="font-weight: 800; color: #64748B; text-transform: uppercase; font-size: 9px; letter-spacing: 0.05em; display: block;">Billed To / Recipient:</span>
-              <div style="font-weight: 800; color: #0F172A; font-size: 13px; margin-top: 3px;">${effectiveCustomerName}</div>
+            <td style="vertical-align: top; width: 50%;">
+              <div style="font-size: 11px; font-weight: 800; color: #0D9488; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">BILLED TO :</div>
+              <div style="font-size: 14px; font-weight: 800; color: #1E293B;">${effectiveCustomerName}</div>
               <div style="color: #475569; margin-top: 2px; line-height: 1.4;">${shippingAddress || "Registered UK Address"}</div>
-              ${phone ? `<div style="color: #475569; margin-top: 2px;">Phone: ${phone}</div>` : ""}
+              ${phone ? `<div style="color: #475569; margin-top: 2px;">${phone}</div>` : ""}
             </td>
-            <td style="padding: 10px; width: 50%; vertical-align: top;">
-              <span style="font-weight: 800; color: #64748B; text-transform: uppercase; font-size: 9px; letter-spacing: 0.05em; display: block;">Payment & Logistics:</span>
-              <div style="color: #0F172A; margin-top: 3px;"><b>Status:</b> <span style="color: #059669; font-weight: 800;">✓ Settled in Full</span></div>
-              <div style="color: #475569; margin-top: 2px;"><b>Method:</b> Instant Card / Apple Pay (3D Secure)</div>
-              <div style="color: #475569; margin-top: 2px;"><b>Courier:</b> ${effectiveCourier}</div>
-              <div style="color: #475569; margin-top: 2px;"><b>Tracking:</b> ${trackingNumber}</div>
+            <td style="vertical-align: top; width: 50%; text-align: right;">
+              <div style="font-size: 11px; font-weight: 800; color: #0D9488; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">INVOICE DATE :</div>
+              <div style="font-size: 13px; font-weight: 800; color: #1E293B;">${formattedDate}</div>
+              <div style="font-size: 11px; color: #64748B; margin-top: 2px;">Order Ref: <b>#${orderId.slice(0, 8)}</b></div>
+              <div style="margin-top: 6px;">
+                <span class="paid-stamp">
+                  <span style="font-size: 14px; font-weight: 900; color: #0F766E;">PAID</span>
+                  <span style="font-size: 8px; font-weight: 800; color: #0D9488; display: block;">3D SECURE VERIFIED</span>
+                </span>
+              </div>
             </td>
           </tr>
         </table>
 
         <!-- Itemized Table -->
-        <table class="invoice-table">
+        <table class="invoice-table" style="border-radius: 8px; overflow: hidden;">
           <thead>
             <tr>
-              <th>Item Description</th>
-              <th>Batch Ref</th>
-              <th style="text-align: center;">Qty</th>
-              <th style="text-align: right;">Total (GBP)</th>
+              <th style="border-top-left-radius: 8px; border-bottom-left-radius: 8px;">ITEM DESCRIPTION</th>
+              <th style="text-align: center;">QTY</th>
+              <th style="text-align: right;">PRICE</th>
+              <th style="text-align: right; border-top-right-radius: 8px; border-bottom-right-radius: 8px;">TOTAL</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr style="background: #ffffff;">
               <td style="font-weight: 700;">
-                ${itemsDescription || "S4 HEL Swiss Cellular Eyelash Serum (3ml)"}
-                <div style="font-size: 10px; color: #64748B; font-weight: 400; margin-top: 2px;">Pentapeptide-17 & Biotinoyl Multi-Peptide Complex</div>
+                ${itemsDescription || "S4 HEL Eyelash Growth Serum (3ml)"}
+                <div style="font-size: 10px; color: #64748B; font-weight: 400; margin-top: 2px;">Formula Batch: ${settings.inventory.batchNumber || "BATCH #04-CH"} • Zurich Synthesized</div>
               </td>
-              <td style="font-family: monospace; color: #475569; font-size: 11px;">
-                ${settings.inventory.batchNumber || "BATCH #04-CH"}
+              <td style="text-align: center; font-weight: 800;">${effectiveQty}</td>
+              <td style="text-align: right; color: #475569;">${formattedTotal}</td>
+              <td style="text-align: right; font-weight: 900; color: #1E293B;">${formattedTotal}</td>
+            </tr>
+            <tr style="background: #FDFBF7;">
+              <td style="font-weight: 600; color: #475569;">
+                Priority Tracked Delivery (${effectiveCourier})
+                <div style="font-size: 10px; color: #0D9488; font-weight: 500;">Consignment: ${trackingNumber}</div>
               </td>
-              <td style="text-align: center; font-weight: 800;">${effectiveQty}x</td>
-              <td style="text-align: right; font-weight: 900; color: #0F172A;">${formattedTotal}</td>
+              <td style="text-align: center; font-weight: 600;">1</td>
+              <td style="text-align: right; color: #0D9488; font-weight: 700;">FREE</td>
+              <td style="text-align: right; font-weight: 700; color: #0D9488;">£0.00</td>
             </tr>
           </tbody>
         </table>
 
-        <!-- Financial Summary -->
-        <table class="summary-table">
+        <!-- Payment Info & Total Card Row -->
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
           <tr>
-            <td style="text-align: right; color: #64748B;">Net Subtotal:</td>
-            <td style="text-align: right; width: 90px; font-weight: 700; color: #334155;">${netSubtotal}</td>
-          </tr>
-          <tr>
-            <td style="text-align: right; color: #64748B;">UK VAT (20% Standard Included):</td>
-            <td style="text-align: right; font-weight: 700; color: #334155;">${vatAmount}</td>
-          </tr>
-          <tr>
-            <td style="text-align: right; color: #64748B;">Royal Mail Tracked 24 Priority Delivery:</td>
-            <td style="text-align: right; font-weight: 700; color: #059669;">£0.00 (FREE)</td>
-          </tr>
-          <tr style="border-top: 1.5px solid #0F172A;">
-            <td style="text-align: right; font-weight: 900; font-size: 14px; color: #0F172A; padding-top: 8px;">TOTAL PAID:</td>
-            <td style="text-align: right; font-weight: 900; font-size: 15px; color: #0F172A; padding-top: 8px;">${formattedTotal}</td>
+            <td style="vertical-align: top; width: 55%;">
+              <div style="font-size: 11px; font-weight: 800; color: #0D9488; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">PAYMENT INFORMATION</div>
+              <div style="font-size: 11px; color: #334155; line-height: 1.6;">
+                <div><b>Entity:</b> S4 HEL BEAUTY SERUMS LTD</div>
+                <div><b>Company No:</b> 17066118 (England & Wales)</div>
+                <div><b>Status:</b> PAID (3D Secure Electronic Verification)</div>
+                <div><b>Registered Office:</b> 2nd Floor College House, 17 King Edwards Road, Ruislip, England, HA4 7AE</div>
+              </div>
+            </td>
+            <td style="vertical-align: top; width: 45%; text-align: right;">
+              <div class="summary-card">
+                <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-right: 12px;">TOTAL</span>
+                <span style="font-size: 22px; font-weight: 900; color: #ffffff;">${formattedTotal}</span>
+              </div>
+
+              <!-- Sahel Salem Signature Block -->
+              <div style="margin-top: 16px; text-align: right;">
+                <div style="font-family: 'Brush Script MT', 'Dancing Script', cursive, 'Segoe Script'; font-size: 28px; color: #0D9488; line-height: 1; font-weight: bold;">
+                  Sahel Salem
+                </div>
+                <div style="font-size: 11px; font-weight: 900; color: #1E293B; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px;">
+                  SAHEL SALEM
+                </div>
+                <div style="font-size: 9px; color: #64748B; font-style: italic;">
+                  Director & Founder • S4 HEL Beauty Serums Ltd
+                </div>
+              </div>
+            </td>
           </tr>
         </table>
 
-        <!-- Customer Reassurance Banner -->
-        <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 12px; margin-top: 16px; font-size: 11px; color: #166534; line-height: 1.5;">
-          <div style="font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-            <span>✓ Proof of Payment & Expedited Consignment</span>
-          </div>
-          Your payment of <b>${formattedTotal}</b> has been received and verified. Your serum has passed London Atelier purity inspection and is dispatched for next business day delivery.
-        </div>
-
-        <!-- Swiss Certification & Regulatory dossier -->
-        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 10px; color: #94A3B8; text-align: center; line-height: 1.5;">
-          Synthesized in Zurich, Switzerland • ISO 22716 Good Manufacturing Practice • COA #CH-LAB-2025-9982 • UK CPNP #UK-CPNP-948210<br/>
-          S4 HEL London Ltd • 24 Old Bond Street, Mayfair, London W1S 4PB • VAT Reg: GB 459 8123 04
-        </div>
+        <!-- Bottom Curved Contact Badge -->
+        <table style="width: 100%; border-collapse: collapse; margin-top: 24px; background: #542D13; border-radius: 12px; color: #ffffff; padding: 14px 18px;">
+          <tr>
+            <td style="padding: 12px 16px; font-size: 10px; color: #F5EBE6; line-height: 1.5; width: 60%;">
+              <div>📞 ${tpl.conciergePhone || settings.store.contactPhone || "+44 7477 218671"}</div>
+              <div>✉️ ${settings.store.contactEmail || "concierge@s4beauty.co.uk"}</div>
+              <div>📍 2nd Floor College House, 17 King Edwards Road, Ruislip, England, HA4 7AE</div>
+            </td>
+            <td style="padding: 12px 16px; text-align: right; vertical-align: middle; width: 40%;">
+              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: #ffffff;">
+                THANK YOU FOR YOUR ORDER
+              </div>
+            </td>
+          </tr>
+        </table>
       </div>
 
       <div class="signoff">${signoff}</div>

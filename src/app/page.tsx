@@ -576,15 +576,15 @@ export default function AdminDashboard() {
         <div className="max-w-md w-full bg-[#0D121F] border border-amber-500/20 rounded-3xl p-8 sm:p-10 space-y-8 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto text-2xl font-black shadow-inner">
-              S4
+            <div className="w-20 h-20 rounded-2xl bg-slate-900/90 border border-amber-500/30 flex items-center justify-center p-2 mx-auto shadow-inner">
+              <img src="/logo.png" alt="S4 HEL Beauty" className="w-full h-full object-contain" />
             </div>
             <div>
               <h1 className="text-2xl font-extrabold text-white tracking-wider">
-                S4 HEL LONDON ATELIER
+                S4 HEL BEAUTY SERUMS LTD
               </h1>
               <p className="text-xs uppercase tracking-widest text-amber-400 font-bold mt-1">
-                Central Operations Console • Mayfair
+                Central Operations Console • Executive Atelier
               </p>
             </div>
           </div>
@@ -631,7 +631,7 @@ export default function AdminDashboard() {
           </form>
 
           <div className="text-center text-[11px] text-slate-500 font-mono">
-            S4 HEL London Ltd • Mayfair • 24 Old Bond Street
+            S4 HEL BEAUTY SERUMS LTD • Reg #17066118 • Ruislip, England HA4 7AE
           </div>
         </div>
       </div>
@@ -671,13 +671,13 @@ export default function AdminDashboard() {
           {/* Brand Header */}
           <div className="p-6 border-b border-slate-800/80 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-lg flex items-center justify-center shadow-md">
-                S4
+              <div className="w-10 h-10 rounded-xl bg-slate-900 border border-amber-500/30 flex items-center justify-center p-1.5 shadow-md shrink-0">
+                <img src="/logo.png" alt="S4 HEL Beauty" className="w-full h-full object-contain" />
               </div>
               <div>
-                <h2 className="font-extrabold text-sm tracking-wider text-white">S4 HEL LONDON</h2>
+                <h2 className="font-extrabold text-sm tracking-wider text-white">S4 HEL BEAUTY</h2>
                 <p className="text-[10px] font-bold tracking-widest text-amber-400 uppercase">
-                  Master Atelier Console
+                  Executive Atelier Console
                 </p>
               </div>
             </div>
@@ -1942,7 +1942,7 @@ export default function AdminDashboard() {
                     <b>Transit Cargo Insurance:</b> Every consignment is fully insured for transit loss or damage up to £500 per shipment.
                   </p>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    <b>Dispatch Origin:</b> 24 Old Bond Street, Mayfair, London W1S 4PB, United Kingdom.
+                    <b>Dispatch Origin:</b> S4 HEL BEAUTY SERUMS LTD, 2nd Floor College House, 17 King Edwards Road, Ruislip, England, HA4 7AE.
                   </p>
                 </div>
               </div>
@@ -3348,7 +3348,7 @@ export default function AdminDashboard() {
         const totalVal = parsePriceToFloat(slipOrder.total_price);
         const netVal = +(totalVal / 1.2).toFixed(2);
         const vatVal = +(totalVal - netVal).toFixed(2);
-        const invoiceNo = `INV-2025-${slipOrder.id.slice(0, 8).toUpperCase()}`;
+        const invoiceNo = `INV-17066118-${slipOrder.id.slice(0, 8).toUpperCase()}`;
         const issueDate = new Date(slipOrder.created_at || Date.now()).toLocaleDateString("en-GB", {
           day: "2-digit",
           month: "long",
@@ -3397,252 +3397,276 @@ export default function AdminDashboard() {
               </div>
 
               {/* ======================================================== */}
-              {/* THE PRINTABLE A4 INVOICE SHEET                           */}
+              {/* THE PRINTABLE A4 INVOICE SHEET (MATCHING REFERENCE IMAGE)*/}
               {/* Target for @media print CSS ID: #printable-a4-invoice    */}
               {/* ======================================================== */}
               <div
                 id="printable-a4-invoice"
-                className="bg-white text-slate-900 rounded-sm shadow-2xl p-8 sm:p-12 border border-slate-200 relative font-sans min-h-[297mm] flex flex-col justify-between"
+                className="bg-white text-slate-900 rounded-sm shadow-2xl p-6 sm:p-10 border border-slate-200 relative font-sans min-h-[297mm] flex flex-col justify-between"
                 style={{
                   width: "100%",
                   maxWidth: "210mm",
                   boxSizing: "border-box",
                 }}
               >
-                {/* TOP HEADER SECTION */}
-                <div>
-                  <div className="flex items-start justify-between border-b-2 border-slate-900 pb-5">
-                    {/* Left: Atelier Crest & Legal Entity */}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-slate-950 text-amber-400 font-serif font-black flex items-center justify-center text-2xl shadow-sm border border-amber-500/30">
-                          S4
-                        </div>
-                        <div>
-                          <h1 className="text-xl font-black tracking-tight text-slate-950">
-                            S4 HEL LONDON ATELIER
-                          </h1>
-                          <p className="text-[9px] uppercase tracking-widest text-slate-500 font-extrabold">
-                            Haute Performance Cellular Cosmetics • Mayfair
-                          </p>
-                        </div>
+                {/* TOP & BODY WRAPPER */}
+                <div className="space-y-6">
+                  {/* TOP HEADER SECTION: ANGLED LOGO CARD + CHOCOLATE INVOICE HEADER */}
+                  <div className="flex flex-col sm:flex-row items-stretch justify-between gap-4">
+                    {/* Left: Angled Cut Brand Container with Site Logo & Cyan Accent */}
+                    <div className="shrink-0 flex flex-col">
+                      <div
+                        className="w-full sm:w-64 h-28 sm:h-32 bg-[#0B0F19] rounded-tl-2xl flex items-center justify-center p-5 shadow-sm relative overflow-hidden"
+                        style={{
+                          clipPath: "polygon(0 0, 100% 0, 84% 100%, 0 100%)",
+                        }}
+                      >
+                        <img
+                          src="/logo.png"
+                          alt="S4 HEL Beauty Serums"
+                          className="max-h-20 w-auto object-contain drop-shadow"
+                        />
                       </div>
-                      <div className="pt-2 text-[10px] text-slate-600 leading-tight space-y-0.5">
-                        <p className="font-semibold text-slate-800">S4 HEL LONDON LTD • Company No. 14892011</p>
-                        <p>24 Old Bond Street, Mayfair, London W1S 4PB, United Kingdom</p>
-                        <p>VAT Registration Number: <span className="font-mono font-bold text-slate-900">GB 459 8123 04</span></p>
-                        <p>Tel: +44 (0) 20 7946 0192 • concierge@s4beauty.co.uk</p>
-                      </div>
+                      <div
+                        className="w-full sm:w-64 h-2.5 bg-[#0D9488]"
+                        style={{
+                          clipPath: "polygon(0 0, 84% 0, 80% 100%, 0 100%)",
+                        }}
+                      />
                     </div>
 
-                    {/* Right: Tax Invoice Title & Metadata */}
-                    <div className="text-right space-y-1.5">
-                      <div className="inline-block bg-slate-950 text-amber-400 px-3.5 py-1 rounded text-xs font-black tracking-wider uppercase">
-                        Official Tax Invoice
+                    {/* Right: Chocolate Brown Rounded Card with INVOICE & Pill */}
+                    <div className="flex-1 bg-[#542d13] rounded-3xl p-5 sm:p-6 text-center text-white flex flex-col justify-between shadow-sm">
+                      <div className="flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-black tracking-[0.25em] text-[#06B6D4] uppercase">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#06B6D4]" />
+                        <span>S4 HEL BEAUTY SERUMS LTD</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#06B6D4]" />
                       </div>
-                      <div className="text-[11px] space-y-0.5 text-slate-700">
-                        <p>Invoice No: <span className="font-mono font-bold text-slate-950">{invoiceNo}</span></p>
-                        <p>Order Ref: <span className="font-mono font-bold text-slate-950">#{slipOrder.id.slice(0, 8)}</span></p>
-                        <p>Issue Date: <span className="font-medium text-slate-900">{issueDate}</span></p>
-                        <p>Tax Point: <span className="font-medium text-slate-900">{issueDate}</span></p>
-                        <p>Settlement: <span className="font-bold text-emerald-700">Immediate (Card / Electronic)</span></p>
-                      </div>
-                    </div>
-                  </div>
 
-                  {/* PROMINENT LUXURY "PAID" RUBBER STAMP & REASSURANCE BANNER */}
-                  <div className="relative my-5 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                        <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
-                          Payment Confirmed & Verified 3D Secure
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 leading-snug">
-                        Your electronic settlement has been securely authorized and cleared in full. Consignment is released for priority fulfillment from our London Mayfair Atelier.
-                      </p>
-                    </div>
+                      <h1 className="text-4xl sm:text-5xl font-black tracking-widest text-white text-center my-2 font-sans">
+                        INVOICE
+                      </h1>
 
-                    {/* Authentic Tilted PAID Stamp */}
-                    <div className="shrink-0 transform -rotate-3 border-2 border-emerald-600 bg-emerald-50/90 text-emerald-800 px-4 py-1.5 rounded-lg text-center shadow-xs">
-                      <div className="text-[11px] font-black uppercase tracking-widest text-emerald-700">
-                        ★ PAID ★
-                      </div>
-                      <div className="text-[8px] font-extrabold uppercase tracking-tight text-emerald-900">
-                        Payment Confirmed
-                      </div>
-                      <div className="text-[7px] font-mono text-emerald-800/80">
-                        3D Secure 2.2 • London
+                      <div className="mx-auto w-fit px-6 sm:px-8 py-1.5 rounded-full bg-[#0b6870] text-[#E0F2FE] text-[11px] sm:text-xs font-mono font-bold tracking-widest uppercase shadow-inner text-center">
+                        INVOICE NO: {invoiceNo}
                       </div>
                     </div>
                   </div>
 
-                  {/* TWO-COLUMN CLIENT & LOGISTICS META */}
-                  <div className="grid grid-cols-2 gap-4 text-xs">
-                    {/* Billed To */}
-                    <div className="p-4 rounded-xl bg-white border border-slate-200">
-                      <span className="font-extrabold text-slate-400 uppercase text-[9px] tracking-wider block mb-1">
-                        Billed To & Delivery Recipient
-                      </span>
-                      <p className="font-extrabold text-slate-950 text-sm">
+                  {/* BILLED TO & INVOICE DATE (TWO COLUMNS) */}
+                  <div className="grid grid-cols-2 gap-6 pt-2">
+                    {/* Left: Billed To */}
+                    <div className="space-y-1">
+                      <h3 className="text-xs font-black tracking-widest text-[#0D9488] uppercase mb-1">
+                        BILLED TO :
+                      </h3>
+                      <p className="text-sm font-black text-slate-900 leading-tight">
                         {slipOrder.customer_name || "Valued Client"}
                       </p>
-                      <p className="text-slate-700 mt-1 whitespace-pre-line leading-relaxed text-[11px]">
+                      <p className="text-xs text-slate-700 font-semibold">
+                        {slipOrder.phone || "+44 7911 123456"}
+                      </p>
+                      <p className="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
                         {slipOrder.address || "London, United Kingdom"}
                       </p>
-                      <div className="pt-2 mt-2 border-t border-slate-100 text-[10px] text-slate-600 space-y-0.5">
-                        <p>Phone: <span className="font-semibold text-slate-800">{slipOrder.phone || "—"}</span></p>
-                        <p>Email: <span className="font-semibold text-slate-800">{slipOrder.email || "—"}</span></p>
-                      </div>
                     </div>
 
-                    {/* Logistics & Dispatch Protocols */}
-                    <div className="p-4 rounded-xl bg-white border border-slate-200">
-                      <span className="font-extrabold text-slate-400 uppercase text-[9px] tracking-wider block mb-1">
-                        Logistics & Dispatch Protocol
-                      </span>
-                      <div className="space-y-1.5 text-[11px] text-slate-700">
-                        <p className="flex justify-between">
-                          <span className="text-slate-500">Carrier Service:</span>
-                          <span className="font-bold text-slate-900">{slipOrder.courier || "Royal Mail Tracked 24 Priority"}</span>
-                        </p>
-                        <p className="flex justify-between">
-                          <span className="text-slate-500">Consignment Barcode:</span>
-                          <span className="font-mono font-bold text-amber-700">{slipOrder.tracking_number || "RM789234112GB"}</span>
-                        </p>
-                        <p className="flex justify-between">
-                          <span className="text-slate-500">Swiss Batch:</span>
-                          <span className="font-mono font-bold text-slate-900">{settings.inventory.batchNumber || "BATCH #04-CH"}</span>
-                        </p>
-                        <p className="flex justify-between">
-                          <span className="text-slate-500">Lab Dossier:</span>
-                          <span className="font-mono text-slate-700">{settings.inventory.certificateNumber || "CH-LAB-2025-9982"}</span>
-                        </p>
-                        <p className="flex justify-between">
-                          <span className="text-slate-500">CPNP Reference:</span>
-                          <span className="font-mono text-slate-700">UK-CPNP-948210</span>
-                        </p>
+                    {/* Right: Invoice Date & Reg */}
+                    <div className="text-right space-y-1">
+                      <h3 className="text-xs font-black tracking-widest text-[#0D9488] uppercase mb-1">
+                        INVOICE DATE :
+                      </h3>
+                      <p className="text-sm font-bold text-slate-900">
+                        {issueDate}
+                      </p>
+                      <p className="text-xs text-slate-500 font-mono">
+                        Co. Reg #17066118 (England &amp; Wales)
+                      </p>
+                      <p className="text-xs font-extrabold text-emerald-700">
+                        ● PAYMENT STATUS: PAID (3D SECURE)
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* ITEMIZED TABLE WITH CHOCOLATE PILL HEADER & ALTERNATING ROWS */}
+                  <div className="space-y-1">
+                    {/* Header Bar */}
+                    <div className="bg-[#542d13] text-white rounded-2xl py-3 px-6 text-[10px] sm:text-[11px] font-black uppercase tracking-wider grid grid-cols-12 shadow-sm">
+                      <div className="col-span-6">ITEM DESCRIPTION</div>
+                      <div className="col-span-2 text-center">QTY</div>
+                      <div className="col-span-2 text-right">PRICE</div>
+                      <div className="col-span-2 text-right">TOTAL</div>
+                    </div>
+
+                    {/* Table Body Rows */}
+                    <div className="rounded-xl overflow-hidden border border-slate-100">
+                      {/* Row 1: Primary Product */}
+                      <div className="grid grid-cols-12 py-3.5 px-6 bg-white text-xs font-medium text-slate-800 border-b border-slate-100 items-center">
+                        <div className="col-span-6">
+                          <p className="font-extrabold text-slate-900 text-xs sm:text-sm">
+                            {slipOrder.product || "S4 HEL Swiss Cellular Active Eyelash Growth Serum (3ml)"}
+                          </p>
+                          <p className="text-[10px] text-slate-500 font-medium mt-0.5">
+                            Swiss Biomimetic Peptide Formula • Myristoyl Pentapeptide-17
+                          </p>
+                        </div>
+                        <div className="col-span-2 text-center font-bold text-slate-900 text-xs sm:text-sm">
+                          {slipOrder.quantity || 2}
+                        </div>
+                        <div className="col-span-2 text-right font-mono text-xs sm:text-sm text-slate-800">
+                          £{(totalVal / (slipOrder.quantity || 1)).toFixed(2)}
+                        </div>
+                        <div className="col-span-2 text-right font-mono font-black text-slate-900 text-xs sm:text-sm">
+                          £{totalVal.toFixed(2)}
+                        </div>
+                      </div>
+
+                      {/* Row 2: Courier Logistics */}
+                      <div className="grid grid-cols-12 py-3 px-6 bg-[#F8F6F4] text-xs font-medium text-slate-800 border-b border-slate-100 items-center">
+                        <div className="col-span-6">
+                          <p className="font-bold text-slate-900 text-xs">
+                            Royal Mail Tracked 24 Priority UK Delivery
+                          </p>
+                          <p className="text-[10px] text-slate-500 font-mono mt-0.5">
+                            Consignment Reference: {slipOrder.tracking_number || "RM789234112GB"}
+                          </p>
+                        </div>
+                        <div className="col-span-2 text-center font-bold text-slate-900 text-xs">
+                          1
+                        </div>
+                        <div className="col-span-2 text-right font-mono text-xs text-emerald-700 font-semibold">
+                          £0.00
+                        </div>
+                        <div className="col-span-2 text-right font-mono font-bold text-xs text-emerald-700">
+                          COMPLIMENTARY
+                        </div>
+                      </div>
+
+                      {/* Row 3: UV Preservation Packaging */}
+                      <div className="grid grid-cols-12 py-3 px-6 bg-white text-xs font-medium text-slate-800 items-center">
+                        <div className="col-span-6">
+                          <p className="font-bold text-slate-900 text-xs">
+                            Obsidian UV-Preservation Presentation Packaging
+                          </p>
+                          <p className="text-[10px] text-slate-500 font-mono mt-0.5">
+                            Sterile Formulation Dossier #{settings.inventory.batchNumber || "BATCH #04-CH"}
+                          </p>
+                        </div>
+                        <div className="col-span-2 text-center font-bold text-slate-900 text-xs">
+                          1
+                        </div>
+                        <div className="col-span-2 text-right font-mono text-xs text-emerald-700 font-semibold">
+                          £0.00
+                        </div>
+                        <div className="col-span-2 text-right font-mono font-bold text-xs text-emerald-700">
+                          INCLUDED
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* ITEMIZED TAX TABLE */}
-                  <div className="mt-5 border border-slate-200 rounded-xl overflow-hidden">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-900 text-white font-extrabold text-[10px] uppercase tracking-wider">
-                        <tr>
-                          <th className="py-2.5 px-3">Item Formulation & Specification</th>
-                          <th className="py-2.5 px-3">Batch Dossier</th>
-                          <th className="py-2.5 px-2 text-center">Qty</th>
-                          <th className="py-2.5 px-3 text-right">Net Price (Excl. VAT)</th>
-                          <th className="py-2.5 px-3 text-right">VAT (20%)</th>
-                          <th className="py-2.5 px-3 text-right">Line Total (GBP)</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white">
-                        <tr>
-                          <td className="py-3 px-3">
-                            <p className="font-extrabold text-slate-950">
-                              {slipOrder.product || "S4 HEL Swiss Cellular Active Eyelash Growth Serum (3ml)"}
-                            </p>
-                            <p className="text-[10px] text-slate-500 mt-0.5">
-                              Cellular stem peptide complex • Mayfair London master formulation
-                            </p>
-                          </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-slate-600">
-                            {settings.inventory.batchNumber || "BATCH #04-CH"}
-                          </td>
-                          <td className="py-3 px-2 text-center font-bold text-slate-900">
-                            {slipOrder.quantity}x
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono text-slate-800">
-                            £{netVal.toFixed(2)}
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono text-slate-800">
-                            £{vatVal.toFixed(2)}
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono font-black text-slate-950">
-                            £{totalVal.toFixed(2)}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+                  {/* PAYMENT INFORMATION & TOTAL / SIGNATURE SECTION */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-3 items-start">
+                    {/* Left: Payment Information */}
+                    <div className="space-y-1.5 text-xs text-slate-700">
+                      <h3 className="text-xs font-black tracking-widest text-[#0D9488] uppercase mb-2">
+                        PAYMENT INFORMATION
+                      </h3>
+                      <p>
+                        <span className="font-bold text-slate-900">Company Name:</span> S4 HEL BEAUTY SERUMS LTD
+                      </p>
+                      <p>
+                        <span className="font-bold text-slate-900">Company Reg No:</span> 17066118 (England &amp; Wales)
+                      </p>
+                      <p>
+                        <span className="font-bold text-slate-900">Registered Office:</span> 2nd Floor College House, 17 King Edwards Rd, Ruislip, HA4 7AE
+                      </p>
+                      <p>
+                        <span className="font-bold text-slate-900">Settlement Method:</span> Verified Electronic Card Settlement
+                      </p>
+                      <p>
+                        <span className="font-bold text-slate-900">Payment Status:</span>{" "}
+                        <span className="font-extrabold text-emerald-700 uppercase">PAID IN FULL (3D SECURE)</span>
+                      </p>
+                      <p>
+                        <span className="font-bold text-slate-900">Settlement Date:</span> {issueDate}
+                      </p>
+                    </div>
 
-                  {/* FINANCIAL TOTALS SUMMARY */}
-                  <div className="mt-4 flex justify-end">
-                    <div className="w-full max-w-xs space-y-1.5 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
-                      <div className="flex justify-between text-slate-600 text-[11px]">
-                        <span>Subtotal (Net of UK VAT):</span>
-                        <span className="font-mono font-semibold">£{netVal.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between text-slate-600 text-[11px]">
-                        <span>UK Value Added Tax (VAT 20%):</span>
-                        <span className="font-mono font-semibold">£{vatVal.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between text-slate-600 text-[11px]">
-                        <span>Royal Mail Tracked 24 Priority Delivery:</span>
-                        <span className="font-mono font-bold text-emerald-600">£0.00 (FREE)</span>
-                      </div>
-                      <div className="pt-2 border-t border-slate-300 flex justify-between items-center text-sm font-black text-slate-950">
-                        <span>Total Paid (GBP):</span>
-                        <span className="text-base font-mono font-black text-slate-950">
+                    {/* Right: Total Card & Digital Signature for Sahel Salem */}
+                    <div className="flex flex-col items-end">
+                      {/* Total Card */}
+                      <div className="bg-[#542d13] text-white rounded-2xl py-3 px-8 flex items-center justify-between shadow-md w-full max-w-[280px]">
+                        <span className="text-sm font-black tracking-widest uppercase">
+                          TOTAL
+                        </span>
+                        <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight">
                           £{totalVal.toFixed(2)}
                         </span>
                       </div>
-                      <p className="text-[9px] text-slate-500 text-right pt-0.5">
-                        Amount settled in full • Zero balance remaining
-                      </p>
+
+                      {/* Exquisite Digital Signature: Sahel Salem */}
+                      <div className="mt-5 text-center w-full max-w-[280px]">
+                        <div className="flex items-center justify-center">
+                          <svg
+                            className="w-52 h-14 text-[#0D9488]"
+                            viewBox="0 0 240 60"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M 20 42 C 15 28 25 12 42 12 C 55 12 52 24 38 32 C 24 40 32 50 48 46 C 60 43 65 34 68 28 M 68 34 C 72 26 80 26 82 32 C 84 38 80 44 74 44 C 68 44 68 36 76 34 M 82 14 L 82 44 M 82 32 C 86 26 94 26 98 32 L 98 44 M 106 38 C 114 36 114 28 108 28 C 102 28 100 36 106 42 C 110 44 116 42 118 38 M 124 14 L 124 44 M 144 42 C 138 28 148 12 165 12 C 178 12 175 24 161 32 C 147 40 155 50 171 46 C 183 43 188 34 191 28 M 191 34 C 195 26 203 26 205 32 C 207 38 203 44 197 44 C 191 44 191 36 199 34 M 205 14 L 205 44 M 213 38 C 221 36 221 28 215 28 C 209 28 207 36 213 42 C 217 44 223 42 225 38 M 229 44 L 229 32 C 231 26 235 26 237 32 L 237 44 M 18 52 C 60 48 160 52 235 48"
+                              stroke="currentColor"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </div>
+                        <div
+                          className="text-xl italic font-serif text-[#0D9488] font-bold tracking-wide -mt-2"
+                          style={{
+                            fontFamily: "'Dancing Script', 'Brush Script MT', 'Caveat', cursive",
+                          }}
+                        >
+                          Sahel Salem
+                        </div>
+                        <p className="text-xs font-black tracking-wider uppercase text-slate-900 mt-1">
+                          SAHEL SALEM
+                        </p>
+                        <p className="text-[10px] text-slate-500 font-medium tracking-wide">
+                          Director &amp; Founder, S4 HEL Beauty Serums Ltd
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* BOTTOM FOOTER / CERTIFICATION / SIGNATURE BLOCK */}
-                <div className="pt-6 border-t border-slate-200 space-y-4">
-                  {/* Swiss GMP & Safety Certification */}
-                  <div className="p-3 rounded-lg bg-amber-50/50 border border-amber-200/60 text-[10px] text-amber-950 leading-relaxed flex items-center justify-between gap-3">
-                    <div>
-                      <span className="font-bold">Official Safety & Quality Assurance: </span>
-                      Certified Swiss Laboratory Formulation under ISO 22716 GMP standards. Dermatologically & Ophthalmologically tested. Notified under UK OPSS Regulation (EC) No 1223/2009 (CPNP #948210).
+                {/* BOTTOM FOOTER SECTION (CURVED CHOCOLATE BADGE + THANK YOU TEXT) */}
+                <div className="pt-6 mt-6 border-t border-slate-100 flex flex-col sm:flex-row items-end justify-between gap-4">
+                  {/* Left: Curved Chocolate Brown Badge with Contact & Office Address */}
+                  <div className="bg-[#542d13] rounded-tr-[36px] rounded-bl-xl p-5 text-white space-y-2 text-[11px] w-full sm:max-w-md shadow-sm">
+                    <div className="flex items-center gap-2.5">
+                      <Phone className="w-3.5 h-3.5 text-[#06B6D4] shrink-0" />
+                      <span className="font-semibold">+44 7477 218671</span>
                     </div>
-                    <div className="shrink-0 font-bold text-amber-900 border-l border-amber-300 pl-3 uppercase tracking-wider text-[9px]">
-                      Swiss Biotech • London
+                    <div className="flex items-center gap-2.5">
+                      <Mail className="w-3.5 h-3.5 text-[#06B6D4] shrink-0" />
+                      <span className="font-semibold">concierge@s4beauty.co.uk</span>
                     </div>
-                  </div>
-
-                  {/* Barcode & Authorized Director Signature */}
-                  <div className="flex items-end justify-between pt-2">
-                    {/* Visual Barcode */}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-0.5 h-7">
-                        {[4, 2, 6, 1, 3, 5, 2, 4, 1, 6, 3, 2, 5, 1, 4, 2, 6, 3, 1, 5, 2, 4, 3, 1, 6].map((w, i) => (
-                          <div
-                            key={i}
-                            className="bg-slate-900 h-full"
-                            style={{ width: `${w}px` }}
-                          />
-                        ))}
-                      </div>
-                      <p className="font-mono text-[9px] text-slate-500 tracking-widest uppercase">
-                        *S4-INV-{slipOrder.id.slice(0, 8)}*
-                      </p>
-                    </div>
-
-                    {/* Authorized Signature */}
-                    <div className="text-right space-y-1">
-                      <div className="font-serif italic text-base text-slate-800 tracking-wide">
-                        E. von Hel
-                      </div>
-                      <div className="border-t border-slate-300 pt-1 text-[9px] text-slate-500 uppercase tracking-wider">
-                        Authorized Signatory • S4 HEL London Atelier Mayfair
-                      </div>
+                    <div className="flex items-center gap-2.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#06B6D4] shrink-0" />
+                      <span className="font-medium leading-tight">
+                        2nd Floor College House, 17 King Edwards Rd, Ruislip, England, HA4 7AE
+                      </span>
                     </div>
                   </div>
 
-                  {/* Legal Disclaimer */}
-                  <div className="pt-2 text-center text-[8px] text-slate-400 font-mono">
-                    S4 HEL LONDON LTD • Registered Office: 24 Old Bond Street, Mayfair, London W1S 4PB • VAT Reg: GB 459 8123 04 • Official Electronic Tax Document
+                  {/* Right: THANK YOU FOR YOUR ORDER text */}
+                  <div className="self-end pb-3 pr-2">
+                    <p className="text-sm sm:text-base font-black tracking-widest text-[#542d13] uppercase font-sans">
+                      THANK YOU FOR YOUR ORDER
+                    </p>
                   </div>
                 </div>
               </div>

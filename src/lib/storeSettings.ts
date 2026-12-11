@@ -133,13 +133,13 @@ export interface StoreSettings {
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   store: {
-    name: "S4 HEL London Atelier",
+    name: "S4 HEL BEAUTY SERUMS LTD",
     country: "United Kingdom",
     currency: "GBP",
     contactEmail: "concierge@s4beauty.co.uk",
     contactPhone: "+44 7477 218671",
     supportHours: "Mon-Sat: 09:00 - 19:00 GMT",
-    atelierAddress: "24 Old Bond Street, Mayfair, London W1S 4PB, United Kingdom",
+    atelierAddress: "2nd Floor College House, 17 King Edwards Road, Ruislip, England, HA4 7AE",
   },
   product: {
     id: "s4-hel-3ml",
@@ -377,16 +377,16 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     replyTo: "concierge@s4beauty.co.uk",
   },
   emailTemplate: {
-    subject: "Your S4 HEL London Atelier Order Has Been Dispatched • Consignment #{tracking_number}",
-    headline: "S4 HEL LONDON ATELIER",
-    subtitle: "MAYFAIR • LONDON • W1K 3QA",
+    subject: "Your S4 HEL Beauty Serums Order Has Been Dispatched • Consignment #{tracking_number}",
+    headline: "S4 HEL BEAUTY SERUMS LTD",
+    subtitle: "RUISLIP • ENGLAND • HA4 7AE • REG #17066118",
     badgeText: "Royal Mail Priority Dispatch",
     greetingTemplate: "Dear {customer_name},",
     bodyText: "We are pleased to inform you that your bespoke S4 HEL Eyelash Growth Serum formulation has been meticulously inspected, hand-packed in our luxury obsidian presentation box, and handed over to {courier} for priority dispatch.\n\nYour order {order_id} is on its way to your destination: {delivery_address}.",
     trackingButtonText: "Track Consignment Live",
-    signoff: "Warmest regards,\nMayfair Concierge Team\nS4 HEL London Atelier",
+    signoff: "Warmest regards,\nSahel Salem & Concierge Team\nS4 HEL BEAUTY SERUMS LTD",
     conciergePhone: "+44 7477 218671",
-    footerLegal: "© 2026 S4 HEL London Atelier Ltd. 24 Old Bond Street, Mayfair, London W1S 4PB.\nAll rights reserved. Regulated UK Cosmetics Safety Dossier #UK-CPNP-948210.",
+    footerLegal: "© 2026 S4 HEL BEAUTY SERUMS LTD (Company No. 17066118, England & Wales).\nRegistered Office: 2nd Floor College House, 17 King Edwards Road, Ruislip, England, HA4 7AE.\nDirector: Sahel Salem. Regulated UK Cosmetics Safety Dossier #UK-CPNP-948210.",
   },
 };
 
